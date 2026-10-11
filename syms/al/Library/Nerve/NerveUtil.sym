@@ -1,0 +1,5 @@
+@smo:100,101,110,120
+
+_ZN2al11isFirstStepEPKNS_9IUseNerveE
+_ZN2al7isNerveEPKNS_9IUseNerveEPKNS_5NerveE
+_ZN2al15getCurrentNerveEPKNS_9IUseNerveE

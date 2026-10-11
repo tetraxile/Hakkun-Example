@@ -1,0 +1,4 @@
+@smo:100,101,110,120
+
+_ZN16GameDataFunction18tryChangeNextStageE20GameDataHolderWriterPK15ChangeStageInfo
+_ZN16GameDataFunction16getNextStageNameE22GameDataHolderAccessor

@@ -12,4 +12,6 @@ $heap_create_hook = 0x943884
 
 $hakoniwa_state_demo_opening_kill = 0x512a98
 $hakoniwa_sequence_load_stage_first = 0x50f57c
+$hakoniwa_sequence_load_stage_other = 0x50f56c
 $tank_no_turn = 0x1880f4
+$hakoniwa_sequence_nrv_load_stage_after_opening = 0x1d97858

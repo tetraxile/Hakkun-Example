@@ -1,0 +1,5 @@
+@smo:100,101,110,120
+
+_ZN19WorldResourceLoader33requestLoadWorldHomeStageResourceEii
+_ZNK19WorldResourceLoader15calcLoadPercentEv
+_ZN19WorldResourceLoader12loadResourceEv
