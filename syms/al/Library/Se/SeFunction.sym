@@ -1,3 +1,4 @@
 @smo:100,101,110,120
 
 _ZN12alSeFunction9stopAllSeEPKN2al13AudioDirectorEj
+_ZN2al7startSeEPKNS_15IUseAudioKeeperERKN4sead14SafeStringBaseIcEE

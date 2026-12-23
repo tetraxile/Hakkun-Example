@@ -1,0 +1,6 @@
+@smo:100,101,110,120
+
+_ZN2rs13onSaveObjInfoEP11SaveObjInfo
+_ZN2rs15isOnSaveObjInfoEPK11SaveObjInfo
+_ZN2rs27isSequenceTimeBalloonOrRaceEPKN2al9LiveActorE
+_ZN2rs56createSaveObjInfoNoWriteSaveDataInSameWorldResetMiniGameERKN2al13ActorInitInfoE

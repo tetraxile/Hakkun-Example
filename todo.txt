@@ -1,0 +1,18 @@
+Custom Code List (1):
+
+-Make "PeachWorldHomeGate" not play the Peach's Castle muffled song...
+
+-WeightlessStateArea: Just a WaterArea without particles or oxygen, used in Lunar Kingdom  
+-Force the Tuxedo on Mario after first warping to Lunar Kingdom.
+-"Return to Peach's Castle" button on the pause menu.
+-Souvenir's spawning in Peach's Castle. (MAY NOT BE CUSTOM CODE)
+-A way to make doors open/disappear completely if you have a certain amount of Power Moons.
+-Due to the mod not having Purple Coins, and also because I think it's more fun this way, all costumes are unlocked at the get go.
+-IF IT'S NOT TOO HARD, Blue Coins. There should also be a way to track them too. Maybe like on the kingdom moon list have a blue coin icon with 1/8 next to it (assuming you have 1 out of 8 blue coins).
+-When starting the mod for the first time, you start at "WaterfallWorldHomeStage". The intro cutscene is removed, and you start with cappy already unlocked. The whole starting thing should use the Lost Kingdom "on the ground sleeping state" Mario has. Though once you reach the inside of the castle for the first time, anytime you load back in the mod you spawn in Peach's Castle.
+-Not that big of a priority, but if possible make it so when warping to a kingdom it plays the WorldIntroCamera. If there's not enough time though it's okay if it's just removed completely.
+-Copy the code that's makes Cappy mention you have enough moons for Dark/Darker side for when kingdoms are unlocked. Idk how many moons yet though, I'll only really know when I finish Lunar Kingdom.
+-Volleyball for Lunar kingdom that when he throws the ball it just floats away and he awkwardly gives you the moon
+-Make CityMan not be afraid of the tanks smh
+-RocketFlower specifically made for the 2D running sub area, works until you enter a custom "StopRocketFlowerArea"
+-Custom Area that will change the map texture (would be used mainly in Lunar and Cove kingdom). All checkpoints will need to be still on the map at once tho still and maybe could also change to the proper map layer if you are hovering a specific checkpoint idk this seems hard

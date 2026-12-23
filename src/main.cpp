@@ -21,10 +21,12 @@
 #include "Library/Nerve/NerveUtil.h"
 #include "Library/Scene/SceneUtil.h"
 #include "Library/Se/SeFunction.h"
+#include "MapObj/PeachWorldGate.h"
 #include "Project/Memory/MemorySystem.h"
 #include "Project/SaveData/SaveDataSequenceRead.h"
 #include "Project/SaveData/SaveDataSequenceWrite.h"
 
+#include "Layout/MenuSelectParts.h"
 #include "MapObj/CapMessageShowInfo.h"
 #include "MapObj/ChangeStageInfo.h"
 #include "Scene/SceneAudioSystemPauseController.h"
@@ -121,8 +123,8 @@ HkTrampoline saveWriteHook = [](TrampolineStatic(), void* thisPtr, sead::FileDev
 
 HkTrampoline jumpingRopeNpcInitHook = [](TrampolineStatic(), al::LiveActor* thisPtr, const al::ActorInitInfo& initInfo) -> void {
     orig(thisPtr, initInfo);
-    *(u32*)((ptr)thisPtr + 0x200) = 50;
-    *(u32*)((ptr)thisPtr + 0x204) = 150;
+    *(u32*)((ptr)thisPtr + 0x200) = 30;
+    *(u32*)((ptr)thisPtr + 0x204) = 75;
 };
 
 void hakoniwaStateDemoOpeningKill(al::NerveStateBase* thisPtr, const al::Nerve* _balls) {
@@ -169,20 +171,20 @@ const char* hakoniwaSequenceLoadStageOther(HakoniwaSequence* thisPtr) {
         return GameDataFunction::getNextStageName(thisPtr->mGameDataHolderAccessor);
 }
 
-// HkTrampoline startSeHook = [](TrampolineStatic(), void* user, const sead::SafeString& name) -> void {
-//     hk::diag::logLine("al::startSe - %s", name.cstr());
-//     orig(user, name);
-// };
+HkTrampoline startSeHook = [](TrampolineStatic(), void* user, const sead::SafeString& name) -> void {
+    hk::diag::logLine("al::startSe - %s", name.cstr());
+    orig(user, name);
+};
 
-// HkTrampoline tryStartSeHook = [](TrampolineStatic(), void* user, const sead::SafeString& name) -> bool {
-//     hk::diag::logLine("al::tryStartSe - %s", name.cstr());
-//     return orig(user, name);
-// };
+HkTrampoline tryStartSeHook = [](TrampolineStatic(), void* user, const sead::SafeString& name) -> bool {
+    hk::diag::logLine("al::tryStartSe - %s", name.cstr());
+    return orig(user, name);
+};
 
-// HkTrampoline requestPlaySeHook = [](TrampolineStatic(), void* thisPtr, const char* name, f32 p2, const char* p3, void* p4, void* p5, bool p6, const char* p7, void* p8) -> void {
-//     hk::diag::logLine("al::SeKeeper::requestPlaySe - %s, %s, %s", name, p3, p7);
-//     orig(thisPtr, name, p2, p3, p4, p5, p6, p7, p8);
-// };
+HkTrampoline requestPlaySeHook = [](TrampolineStatic(), void* thisPtr, const char* name, f32 p2, const char* p3, void* p4, void* p5, bool p6, const char* p7, void* p8) -> void {
+    hk::diag::logLine("al::SeKeeper::requestPlaySe - %s, %s, %s", name, p3, p7);
+    orig(thisPtr, name, p2, p3, p4, p5, p6, p7, p8);
+};
 
 HkTrampoline returnTrue = [](TrampolineStatic()) -> bool {
     return true;
@@ -207,10 +209,21 @@ HkTrampoline createSceneResourceHeapHook = [](TrampolineStatic(), al::MemorySyst
     thisPtr->mSceneResourceHeap->enableWarning(false);
 };
 
-extern "C" void hkMain() {
-    HK_ABORT_UNLESS_R(hk::diag::ipclogger::IpcLogger::initialize());
+// GameDataFunction::getCurrentStageName();
 
-    hk::diag::logLine("hiiieeee :3c");
+HkReplace<al::LiveActor*, const char*> createPeachWorldGate = [](const char* name) -> al::LiveActor* {
+    return new PeachWorldGate(name);
+};
+
+extern "C" void hkMain() {
+    // {
+        // nn::fs::DirectoryEntryType entryType;
+        // if (nn::fs::GetEntryType(&entryType, "sd:/smo/floaty/burgy").IsFailure()) {
+            // HK_ABORT_UNLESS_R(hk::diag::ipclogger::IpcLogger::initialize());
+        // }
+    // }
+
+    hk::diag::logLine("Buh -w-");
 
     hk::hook::writeBranchAtSym<"$heap_create_hook">(initHeap);
 
@@ -224,8 +237,8 @@ extern "C" void hkMain() {
     jumpingRopeNpcInitHook.installAtSym<"_ZN14JumpingRopeNpc4initERKN2al13ActorInitInfoE">();
 
     // override save directory
-    saveReadHook.installAtPtr(&al::SaveDataSequenceRead::read);
-    saveWriteHook.installAtPtr(&al::SaveDataSequenceWrite::write);
+    // saveReadHook.installAtPtr(&al::SaveDataSequenceRead::read);
+    // saveWriteHook.installAtPtr(&al::SaveDataSequenceWrite::write);
 
     // skip intro cutscene on new save file
     hk::hook::writeBranchAtSym<"$hakoniwa_state_demo_opening_kill">(hakoniwaStateDemoOpeningKill);
@@ -237,24 +250,57 @@ extern "C" void hkMain() {
     ptr loadStageOtherAddr = hk::util::lookupSymbol<"$hakoniwa_sequence_load_stage_other">();
     hk::hook::a64::assemble<"nop">().installAtMainOffset(0x50f568);
     hk::hook::writeBranchLinkAtPtr(loadStageOtherAddr, hakoniwaSequenceLoadStageOther);
-
+    
     // stop tank enemy from shooting mario
     hk::hook::a64::assemble<"nop">().installAtSym<"$tank_no_turn">();
-
+    
     // set cappy to be already met and on mario's head
     gameDataFileInitHook.installAtSym<"_ZN12GameDataFile14initializeDataEv">();
-
+    
     // turn action guide button into peach's castle warp button
     StageSceneStatePauseMenu_exeStartHelp.installAtSym<"_ZN24StageSceneStatePauseMenu12exeStartHelpEv">();
-
+    
     // make all costumes unlocked in the closet
     returnTrue.installAtSym<"_ZN2rs11isHaveClothE22GameDataHolderAccessorPKc">();
     returnTrue.installAtSym<"_ZN2rs9isHaveCapE22GameDataHolderAccessorPKc">();
-
+    
     // Kill World Resource Loader !
     returnFalse.installAtSym<"_ZN19WorldResourceLoader33requestLoadWorldHomeStageResourceEii">();
     return101.installAtSym<"_ZNK19WorldResourceLoader15calcLoadPercentEv">();
     returnVoid.installAtSym<"_ZN19WorldResourceLoader12loadResourceEv">();
     hk::ro::getMainModule()->writeRo<u32>(0x5145c8, 0x9FD20771);
     createSceneResourceHeapHook.installAtSym<"_ZN2al12MemorySystem23createSceneResourceHeapEPKcb">();
+
+    // stop music at PeachWorldGate
+    // hk::hook::a64::assemble<"nop">().installAtMainOffset(0x2dd9c8);
+    createPeachWorldGate.installAtSym<"_ZN2al19createActorFunctionI14PeachWorldGateEEPNS_9LiveActorEPKc">();
+
+    // dont let rock break on cactus
+    hk::hook::a64::assemble<"nop">().installAtMainOffset(0x2ac05c);
+
+    
+
+    // hk::hook::writeBranchAtSym<"_ZN15MenuSelectPartsC1EPKcPN2al11LayoutActorEPNS2_9LiveActorERKNS2_14LayoutInitInfoEi">(MenuSelectPartsC1EPKcPN2al11LayoutActorEPNS2_9LiveActorERKNS2_14LayoutInitInfoEi)
+    // hk::hook::writeBranchAtSym<"_ZN15MenuSelectParts6updateEv">(MenuSelectParts::update);
+    // hk::hook::writeBranchAtSym<"_ZN15MenuSelectParts6appearEi">(MenuSelectParts6appearEi)
+    // hk::hook::writeBranchAtSym<"_ZN15MenuSelectParts33startActionPartsIllustSelectIndexEv">(_ZN15MenuSelectParts33startActionPartsIllustSelectIndexEv)
+    // hk::hook::writeBranchAtSym<"_ZN15MenuSelectParts10appearWaitEv">(_ZN15MenuSelectParts10appearWaitEv)
+    // hk::hook::writeBranchAtSym<"_ZN15MenuSelectParts16setSelectMessageEiPKDs">(_ZN15MenuSelectParts16setSelectMessageEiPKDs)
+    // hk::hook::writeBranchAtSym<"_ZNK15MenuSelectParts16isDecideContinueEv">(_ZNK15MenuSelectParts16isDecideContinueEv)
+    // hk::hook::writeBranchAtSym<"_ZNK15MenuSelectParts11isDecideEndEv">(_ZNK15MenuSelectParts11isDecideEndEv)
+    // hk::hook::writeBranchAtSym<"_ZNK15MenuSelectParts16isSelectContinueEv">(_ZNK15MenuSelectParts16isSelectContinueEv)
+    // hk::hook::writeBranchAtSym<"_ZNK15MenuSelectParts15isDecideSettingEv">(_ZNK15MenuSelectParts15isDecideSettingEv)
+    // hk::hook::writeBranchAtSym<"_ZNK15MenuSelectParts15isSelectSettingEv">(_ZNK15MenuSelectParts15isSelectSettingEv)
+    // hk::hook::writeBranchAtSym<"_ZNK15MenuSelectParts12isDecideSaveEv">(_ZNK15MenuSelectParts12isDecideSaveEv)
+    // hk::hook::writeBranchAtSym<"_ZNK15MenuSelectParts12isSelectSaveEv">(_ZNK15MenuSelectParts12isSelectSaveEv)
+    // hk::hook::writeBranchAtSym<"_ZNK15MenuSelectParts20isDecideSeparatePlayEv">(_ZNK15MenuSelectParts20isDecideSeparatePlayEv)
+    // hk::hook::writeBranchAtSym<"_ZNK15MenuSelectParts20isSelectSeparatePlayEv">(_ZNK15MenuSelectParts20isSelectSeparatePlayEv)
+    // hk::hook::writeBranchAtSym<"_ZNK15MenuSelectParts12isDecideHelpEv">(_ZNK15MenuSelectParts12isDecideHelpEv)
+    // hk::hook::writeBranchAtSym<"_ZNK15MenuSelectParts12isSelectHelpEv">(_ZNK15MenuSelectParts12isSelectHelpEv)
+    // hk::hook::writeBranchAtSym<"_ZNK15MenuSelectParts15isDecideNewGameEv">(_ZNK15MenuSelectParts15isDecideNewGameEv)
+    // hk::hook::writeBranchAtSym<"_ZNK15MenuSelectParts15isSelectNewGameEv">(_ZNK15MenuSelectParts15isSelectNewGameEv)
+    // hk::hook::writeBranchAtSym<"_ZNK15MenuSelectParts14calcPartsIndexEi">(_ZNK15MenuSelectParts14calcPartsIndexEi)
+    // hk::hook::writeBranchAtSym<"_ZN15MenuSelectParts27startActionMarioSelectIndexEv">(_ZN15MenuSelectParts27startActionMarioSelectIndexEv)
+    // hk::hook::writeBranchAtSym<"_ZN15MenuSelectParts16startActionMarioEPN2al9LiveActorEPKc">(_ZN15MenuSelectParts16startActionMarioEPN2al9LiveActorEPKc)
+    // hk::hook::writeBranchAtSym<"_ZNK15MenuSelectParts15isInvalidSelectEv">(_ZNK15MenuSelectParts15isInvalidSelectEv)
 }
